@@ -1,0 +1,166 @@
+/* stilus.css */
+body {
+    /* 1. Beállítjuk a képet háttérnek */
+    background-image: url('img/background.jpg');
+
+    /* 2. Biztosítjuk, hogy ne ismétlődjön */
+    background-repeat: no-repeat;
+
+    /* 3. Középre igazítjuk */
+    background-position: center center;
+
+    /* 4. Rögzítjük, hogy ne görögjön a tartalommal */
+    background-attachment: fixed;
+
+    /* 5. A kép kitölti a teljes képernyőt */
+    background-size: cover;
+
+    /* 6. Betűtípus és alap padding */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+}
+
+/* Példa az index.php .konyv-kartya stílusához */
+.konyv-kartya {
+    /* Sima fehér helyett: background: white; */
+
+    /* Használj RGBA-t, ahol az utolsó szám az átlátszóság (0.9 = 90%) */
+    background: rgba(255, 255, 255, 0.9);
+
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    /* Egy kis blur effekt a doboz mögé, hogy a szöveg élesebb legyen */
+    backdrop-filter: blur(5px);
+}
+
+/* Fő elrendezés: tartalom + oldalsáv */
+.main-wrapper {
+    display: flex;
+    gap: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.content-area {
+    flex: 3;
+    min-width: 0;
+}
+
+/* min-width: 0 kell a scrollhoz */
+.sidebar {
+    flex: 1;
+    max-width: 300px;
+}
+
+/* Vízszintesen görgethető sor */
+.book-row {
+    display: flex;
+    overflow-x: auto;
+    gap: 20px;
+    padding: 20px 10px;
+    scroll-snap-type: x mandatory;
+    /* Finom megállás görgetéskor */
+}
+
+/* Egyedi görgetősáv stílus */
+.book-row::-webkit-scrollbar {
+    height: 8px;
+}
+
+.book-row::-webkit-scrollbar-thumb {
+    background: #3498db;
+    border-radius: 10px;
+}
+
+.konyv-kartya {
+    flex: 0 0 220px;
+    /* Nem zsugorodik, fix szélesség a sorban */
+    scroll-snap-align: start;
+}
+
+/* Tapadós oldalsáv és reklám */
+.sticky-box {
+    position: sticky;
+    top: 20px;
+}
+
+.ad-box {
+    background: linear-gradient(135s, #f39c12, #e67e22);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.book-row {
+    cursor: grab;
+    /* „Megragadható” kurzor */
+    user-select: none;
+    /* Megakadályozza a szöveg kijelölését húzás közben */
+    scroll-behavior: auto;
+    /* Húzás közben ne legyen „smooth”, hogy ne késsen a mozgás */
+}
+
+.book-row:active {
+    cursor: grabbing;
+    /* „Megragadott” kurzor húzás közben */
+}
+/* Letisztult feliratok ikonok nélkül */
+.row-title {
+    color: #2c3e50;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 25px;
+    border-left: 6px solid #e44d26;
+    /* Csak egy függőleges vonal a hangsúlyhoz */
+    padding-left: 15px;
+    text-transform: uppercase;
+}
+
+/* Folyékony görgető sáv */
+.book-row {
+    display: flex;
+    overflow-x: auto;
+    gap: 25px;
+    padding: 20px 5px;
+    cursor: grab;
+    user-select: none;
+    scroll-behavior: smooth;
+    /* Folyamatosabb szoftveres görgetés */
+    -webkit-overflow-scrolling: touch;
+    /* iOS-en sima görgetés */
+}
+
+/* Elrejtjük a görgetősávot, de maradjon görgethető */
+.book-row::-webkit-scrollbar {
+    display: none;
+}
+/* A második sorhoz egy vékony, elegáns görgetősáv */
+.scrollbar-visible {
+    scrollbar-width: thin !important;
+    /* Firefox */
+    scrollbar-color: #e44d26 #f0f2f5 !important;
+    padding-bottom: 25px !important;
+    /* Hely a sávnak */
+}
+
+.scrollbar-visible::-webkit-scrollbar {
+    display: block !important;
+    /* Chrome/Safari-n itt látszódni fog */
+    height: 6px;
+}
+
+.scrollbar-visible::-webkit-scrollbar-track {
+    background: #e0e4e8;
+    border-radius: 10px;
+}
+
+.scrollbar-visible::-webkit-scrollbar-thumb {
+    background: #e44d26;
+    border-radius: 10px;
+}
