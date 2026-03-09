@@ -1,166 +1,328 @@
-/* stilus.css */
-body {
-    /* 1. Beállítjuk a képet háttérnek */
-    background-image: url('img/background.jpg');
-
-    /* 2. Biztosítjuk, hogy ne ismétlődjön */
-    background-repeat: no-repeat;
-
-    /* 3. Középre igazítjuk */
-    background-position: center center;
-
-    /* 4. Rögzítjük, hogy ne görögjön a tartalommal */
-    background-attachment: fixed;
-
-    /* 5. A kép kitölti a teljes képernyőt */
-    background-size: cover;
-
-    /* 6. Betűtípus és alap padding */
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* 1. GLOBÁLIS ALAPOK */
+* {
+    box-sizing: border-box;
     margin: 0;
-    padding: 20px;
+    padding: 0;
 }
 
-/* Példa az index.php .konyv-kartya stílusához */
-.konyv-kartya {
-    /* Sima fehér helyett: background: white; */
-
-    /* Használj RGBA-t, ahol az utolsó szám az átlátszóság (0.9 = 90%) */
-    background: rgba(255, 255, 255, 0.9);
-
-    padding: 15px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    text-align: center;
-    /* Egy kis blur effekt a doboz mögé, hogy a szöveg élesebb legyen */
-    backdrop-filter: blur(5px);
+body {
+    background: #f0f2f5;
+    font-family: 'Segoe UI', sans-serif;
+    padding: 10px;
+    padding-top: 80px;
+    overflow-x: hidden;
 }
 
-/* Fő elrendezés: tartalom + oldalsáv */
-.main-wrapper {
+/* 2. HEADER - Itt volt a kutya elásva */
+.header {
     display: flex;
-    gap: 30px;
+    justify-content: space-between;
+    align-items: center;
+    background: #2c3e50;
+    color: white;
+    padding: 15px 5%;
+    position: sticky;
+    top: 10px;
+    z-index: 1000;
+    border-radius: 15px;
+    flex-wrap: wrap;
+    /* Engedi a gomboknak, hogy új sorba ugorjanak, ha nincs hely */
+    gap: 10px;
+}
+
+.header h1 {
+    white-space: nowrap;
+    font-size: 1.4rem;
+}
+
+.header h1 a {
+    color: white;
+    text-decoration: none;
+}
+
+/* A két nav-links div közös stílusa */
+.nav-links,
+.nav-links2 {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.cart-btn,
+.admin-btn {
+    padding: 8px 15px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    /* Tilos a gomb szövegét kettétörni */
+    display: inline-block;
+}
+
+.cart-btn {
+    background: #e44d26;
+    color: white;
+}
+
+.admin-btn {
+    background: #000000;
+    color: white;
+}
+
+/* 3. ELRENDEZÉS */
+.page-wrapper {
     max-width: 1400px;
-    margin: 0 auto;
+    margin: auto;
 }
 
-.content-area {
-    flex: 3;
-    min-width: 0;
+.row-title {
+    border-left: 6px solid #e44d26;
+    padding-left: 15px;
+    margin: 30px 0 15px;
+    text-transform: uppercase;
+    color: #2c3e50;
 }
 
-/* min-width: 0 kell a scrollhoz */
-.sidebar {
-    flex: 1;
-    max-width: 300px;
-}
-
-/* Vízszintesen görgethető sor */
+/* 4. KÖNYVEK */
 .book-row {
-    display: flex;
+display: flex;
     overflow-x: auto;
     gap: 20px;
-    padding: 20px 10px;
-    scroll-snap-type: x mandatory;
-    /* Finom megállás görgetéskor */
-}
-
-/* Egyedi görgetősáv stílus */
-.book-row::-webkit-scrollbar {
-    height: 8px;
-}
-
-.book-row::-webkit-scrollbar-thumb {
-    background: #3498db;
-    border-radius: 10px;
-}
-
-.konyv-kartya {
-    flex: 0 0 220px;
-    /* Nem zsugorodik, fix szélesség a sorban */
-    scroll-snap-align: start;
-}
-
-/* Tapadós oldalsáv és reklám */
-.sticky-box {
-    position: sticky;
-    top: 20px;
-}
-
-.ad-box {
-    background: linear-gradient(135s, #f39c12, #e67e22);
-    color: white;
-    padding: 20px;
-    border-radius: 15px;
-    margin-top: 20px;
-    text-align: center;
-}
-
-.book-row {
+    padding: 15px 5px;
     cursor: grab;
-    /* „Megragadható” kurzor */
-    user-select: none;
-    /* Megakadályozza a szöveg kijelölését húzás közben */
-    scroll-behavior: auto;
-    /* Húzás közben ne legyen „smooth”, hogy ne késsen a mozgás */
+    /* Az egér mutatója egy "kéz" lesz, ami jelzi, hogy megfogható */
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    /* Firefoxon vékony csík */
+    scrollbar-color: #e44d26 #f0f2f5;
 }
 
 .book-row:active {
     cursor: grabbing;
-    /* „Megragadott” kurzor húzás közben */
-}
-/* Letisztult feliratok ikonok nélkül */
-.row-title {
-    color: #2c3e50;
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: -1px;
-    margin-bottom: 25px;
-    border-left: 6px solid #e44d26;
-    /* Csak egy függőleges vonal a hangsúlyhoz */
-    padding-left: 15px;
-    text-transform: uppercase;
+    /* Ha nyomva tartod a gombot, "markol" a kéz */
 }
 
-/* Folyékony görgető sáv */
-.book-row {
-    display: flex;
-    overflow-x: auto;
-    gap: 25px;
-    padding: 20px 5px;
-    cursor: grab;
-    user-select: none;
-    scroll-behavior: smooth;
-    /* Folyamatosabb szoftveres görgetés */
-    -webkit-overflow-scrolling: touch;
-    /* iOS-en sima görgetés */
-}
-
-/* Elrejtjük a görgetősávot, de maradjon görgethető */
-.book-row::-webkit-scrollbar {
-    display: none;
-}
-/* A második sorhoz egy vékony, elegáns görgetősáv */
-.scrollbar-visible {
-    scrollbar-width: thin !important;
-    /* Firefox */
-    scrollbar-color: #e44d26 #f0f2f5 !important;
-    padding-bottom: 25px !important;
-    /* Hely a sávnak */
-}
-
-.scrollbar-visible::-webkit-scrollbar {
-    display: block !important;
-    /* Chrome/Safari-n itt látszódni fog */
-    height: 6px;
-}
-
-.scrollbar-visible::-webkit-scrollbar-track {
-    background: #e0e4e8;
-    border-radius: 10px;
-}
-
-.scrollbar-visible::-webkit-scrollbar-thumb {
+.book-row::-webkit-scrollbar-thumb {
     background: #e44d26;
     border-radius: 10px;
+}
+
+.book-row::-webkit-scrollbar-track {
+    background: #f0f2f5;
+}
+
+.konyv-kartya {
+    flex: 0 0 210px;
+    scroll-snap-align: start;
+    /* Mindig bepattan a helyére a kártya görgetésnél */
+}
+
+.konyv-kartya {
+    flex: 0 0 200px;
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+}
+
+.konyv-kartya img {
+    width: 100%;
+    height: 250px;
+    object-fit: contain;
+}
+
+.price {
+    color: #e44d26;
+    font-weight: bold;
+    display: block;
+    margin-top: 10px;
+}
+
+/* 5. MARKETING GRID (Kockák) */
+.marketing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin: 40px 0;
+    height: auto !important;
+}
+
+.ad-box,
+.promo-box,
+.top-list-box {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    height: auto !important;
+    min-height: 400px;
+}
+
+.newsletter-box {
+    background: #2c3e50;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    overflow: visible !important;
+}
+
+.newsletter-box input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: none;
+}
+
+.sub-btn {
+    width: 100%;
+    padding: 10px;
+    background: #e44d26;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.newsletter-legal-text {
+    font-size: 0.75rem;
+    color: #bdc3c7;
+    margin-top: 15px;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.gdpr-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: #bdc3c7;
+    margin: 10px 0;
+}
+
+.gdpr-label input {
+    min-width: 18px;
+    height: 18px;
+    margin-top: 3px;
+}
+
+.month-box {
+    background: linear-gradient(135deg, #3498db, #2c3e50);
+    color: white;
+    text-align: center;
+}
+
+.sale-box {
+    background: linear-gradient(135deg, #e44d26, #f1c40f);
+    color: white;
+    text-align: center;
+}
+
+.promo-box img {
+    width: 100%;
+    max-height: 150px;
+    object-fit: contain;
+    margin: 15px 0;
+}
+
+.view-btn {
+    width: 100%;
+    padding: 10px;
+    background: white;
+    color: #333;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* 6. TOP LISTA */
+.top-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+    cursor: pointer;
+}
+
+.top-item img {
+    width: 40px;
+    height: 60px;
+    object-fit: cover;
+}
+
+.top-item p {
+    margin: 0;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* 7. MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: white;
+    margin: 5% auto;
+    padding: 25px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 600px;
+    position: relative;
+}
+
+.modal-flex {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* 8. MOBIL MÉRET JAVÍTÁSOK */
+@media (max-width: 768px) {
+    .header {
+        padding: 10px;
+        justify-content: center;
+        /* Mobilon minden középre, hogy ne csússzon szét */
+    }
+
+    .header h1 {
+        width: 100%;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .marketing-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .konyv-kartya {
+        flex: 0 0 160px;
+    }
+
+    .konyv-kartya img {
+        height: 200px;
+    }
+
+    .modal-content {
+        margin: 15% auto;
+    }
 }

@@ -1,17 +1,21 @@
 <?php
-// AwardSpace adatbázis kapcsolódási adatok
-$host = "fdb1032.awardspace.net"; // Ezt ellenőrizd a MySQL Databases menüben a 'Host' oszlopban!
-$user = "4740542_konyvesbolt";   // Az AwardSpace-től kapott felhasználónév
-$pass = "Stelmosfire69";        // Amit az adatbázis létrehozásakor megadtál
-$db   = "4740542_konyvesbolt";   // Az adatbázis neve
+$servername = "fdbXXX.awardspace.net"; 
 
-$conn = new mysqli($host, $user, $pass, $db);
+// A felhasználóneved (Ez jó)
+$username = "felhasznalonev"; 
 
-// Ékezetes betűk támogatása
-$conn->set_charset("utf8mb4");
+// A jelszavad (Ez is jó)
+$password = "JELSZO_HELYE"; 
 
-// Hibaellenőrzés
+// ITT VOLT A HIBA: Az adatbázis neve elé is KELL a számsor!
+// Az AwardSpace-en valószínűleg ez a teljes név:
+$dbname = "adatbazis_neve"; 
+
+$conn = new mysqli($servername, $username, $password, $dbname);
+
 if ($conn->connect_error) {
     die("Kapcsolódási hiba: " . $conn->connect_error);
 }
+
+$conn->set_charset("utf8mb4");
 ?>

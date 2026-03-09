@@ -1,12 +1,11 @@
 <?php
 session_start();
-// Ha üres a kosár, nincs itt semmi keresnivaló
 if (empty($_SESSION['kosar'])) { 
     header("Location: index.php"); 
     exit(); 
 }
 
-// Foxpost automaták lekérése a háttérben
+// Foxpost automaták lekérése
 $api_url = "https://cdn.foxpost.hu/apt-list.json";
 $ch = curl_init();
 curl_setopt($ch, CURLOPT_URL, $api_url);
@@ -17,7 +16,6 @@ curl_close($ch);
 
 $automatak_adat = json_decode($response, true);
 
-// Csoportosítás városok szerint
 $varosok = [];
 if ($automatak_adat) {
     foreach ($automatak_adat as $a) {
@@ -48,10 +46,13 @@ if ($automatak_adat) {
         .vissza-link:hover { background: #eee; color: #e44d26; border-color: #e44d26; }
         .szallitas-valaszto { background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0; border: 1px solid #eee; }
         
-        /* Mezők stílusa */
-        #hazhoz_mezok, #foxpost_mezok, #szemelyes_mezok { 
+        #hazhoz_mezok, #foxpost_mezok, #szemelyes_mezok, #kartya_mezok { 
             background: #f1f4f7; padding: 20px; border-radius: 8px; margin-top: 15px; border-left: 5px solid #3498db; 
         }
+        
+        /* Fizetési kártya mezők színe legyen kicsit más, hogy elváljon */
+        #kartya_mezok { border-left-color: #e44d26; background: #fff5f2; }
+        
         .rejtett { display: none; }
         
         .rendeles-gomb { 
@@ -60,18 +61,9 @@ if ($automatak_adat) {
         }
         .rendeles-gomb:hover { background: #219150; }
 
-        /* Kapcsolat blokk stílusa */
         .kapcsolat {
-            margin-top: 40px;
-            padding: 20px;
-            background: #fff;
-            border: 1px dashed #ccc;
-            border-radius: 10px;
-            font-size: 0.9em;
-            color: #555;
-            text-align: center;
+            margin-top: 40px; padding: 20px; background: #fff; border: 1px dashed #ccc; border-radius: 10px; font-size: 0.9em; color: #555; text-align: center;
         }
-        .kapcsolat h4 { margin-top: 0; color: #333; }
     </style>
 </head>
 <body>
@@ -105,12 +97,8 @@ if ($automatak_adat) {
 
         <div id="hazhoz_mezok">
             <label>Szállítási cím:</label>
-            <div class="form-csoport">
-                <input type="text" name="varos" placeholder="Város">
-            </div>
-            <div class="form-csoport">
-                <input type="text" name="utca" placeholder="Utca, házszám">
-            </div>
+            <div class="form-csoport"><input type="text" name="varos" placeholder="Város"></div>
+            <div class="form-csoport"><input type="text" name="utca" placeholder="Utca, házszám"></div>
         </div>
 
         <div id="foxpost_mezok" class="rejtett">
@@ -133,8 +121,28 @@ if ($automatak_adat) {
 
         <div id="szemelyes_mezok" class="rejtett">
             <p><strong>Átvételi pontunk:</strong> 1052 Budapest, Deák Ferenc tér 1.</p>
-            <p style="font-size: 0.85em;">A termékedet 3 munkanapon belül készítjük össze.</p>
             <input type="hidden" name="atveteli_pont" value="Személyes átvétel: Budapest, Deák tér">
+        </div>
+
+        <h3>💳 Fizetési mód</h3>
+        <div class="szallitas-valaszto">
+            <input type="radio" name="fizetes" value="kartya" id="f_kartya" checked onclick="valtoztat()"> 
+            <label for="f_kartya" style="display:inline; cursor:pointer; margin-right: 10px;"> Bankkártyás fizetés</label>
+            <br>
+            <input type="radio" name="fizetes" value="utanvet" id="f_utanvet" onclick="valtoztat()"> 
+            <label for="f_utanvet" style="display:inline; cursor:pointer;"> Utánvét (átvételkor fizetendő)</label>
+        </div>
+
+        <div id="kartya_mezok">
+            <label>Kártyaadatok:</label>
+            <div class="form-csoport">
+                <input type="text" name="kartyaszam" placeholder="0000 0000 0000 0000">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" name="lejarat" placeholder="MM/YY" style="flex: 1;">
+                <input type="text" name="cvc" placeholder="CVC" style="flex: 1;">
+            </div>
+            <p style="font-size: 0.8em; color: #666; margin-top: 10px;">🔒 Biztonságos kártyás fizetés</p>
         </div>
 
         <button type="submit" class="rendeles-gomb">Rendelés véglegesítése</button>
@@ -142,10 +150,7 @@ if ($automatak_adat) {
 
     <div class="kapcsolat">
         <h4>📞 Ügyfélszolgálat & Kapcsolat</h4>
-        <p><strong>Cím:</strong> 1052 Budapest, Deák Ferenc tér 1. (BookShop mintabolt)</p>
-        <p><strong>Telefon:</strong> +36 30 123 4567</p>
-        <p><strong>Email:</strong> info@bookshop.hu</p>
-        <p>Nyitvatartás: H-P 09:00 - 18:00</p>
+        <p><strong>Telefon:</strong> +36 30 123 4567 | <strong>Email:</strong> info@bookshop.hu</p>
     </div>
 </div>
 
@@ -154,9 +159,10 @@ function valtoztat() {
     var hazhoz = document.getElementById('hazhoz_mezok');
     var foxpost = document.getElementById('foxpost_mezok');
     var szemelyes = document.getElementById('szemelyes_mezok');
+    var kartya = document.getElementById('kartya_mezok');
     var foxSelect = document.getElementById('fox_select');
     
-    // Alaphelyzetbe állítás
+    // Szállítási módok kezelése
     hazhoz.style.display = 'none';
     foxpost.style.display = 'none';
     szemelyes.style.display = 'none';
@@ -169,6 +175,13 @@ function valtoztat() {
         hazhoz.style.display = 'block';
     } else if(document.getElementById('r_szemelyes').checked) {
         szemelyes.style.display = 'block';
+    }
+
+    // Fizetési mód kezelése
+    if(document.getElementById('f_kartya').checked) {
+        kartya.style.display = 'block';
+    } else {
+        kartya.style.display = 'none';
     }
 }
 </script>
